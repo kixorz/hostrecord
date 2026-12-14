@@ -284,7 +284,12 @@ func (k *fakeKernel) Subscribe(ctx context.Context) (addrSubscription, error) {
 	}
 	s := newFakeSub()
 	k.subs = append(k.subs, s)
-	k.subCh <- s
+	// Never block here: this runs under k.mu, and a slow machine can resubscribe
+	// more often than the test reads subCh. k.subs keeps every subscription.
+	select {
+	case k.subCh <- s:
+	default:
+	}
 	return s, nil
 }
 
