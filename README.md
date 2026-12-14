@@ -41,6 +41,12 @@ Environment variables:
 
 Empty values count as unset. Route 53 is a global service, requests are signed for `us-east-1`.
 
+## Go version
+
+Hostrecord builds with Go 1.23 or newer, so it can be packaged for OpenWrt 24.10 and Turris OS, which ship Go 1.23, and for later releases with newer Go. The AWS SDK versions in `go.mod` are pinned on purpose: newer releases require Go 1.24. Do not run `go get -u`, and keep the `go` line at 1.23. CI builds and tests with Go 1.23 to enforce this.
+
+Packages for the Turris Omnia and Turris MOX come from the package feed ([kixorz/openwrt-feed](https://github.com/kixorz/openwrt-feed)), see below. The release binaries are built for their CPU types (armv7 and arm64).
+
 ## Installation on OpenWrt and Turris
 
 ### 1. AWS access (once)
