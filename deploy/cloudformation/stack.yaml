@@ -1,0 +1,51 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  IAM user and access key that let hostrecord maintain A/AAAA records in one
+  Route 53 hosted zone (least privilege: no access to any other zone).
+
+Parameters:
+  HostedZoneId:
+    Type: String
+    Description: ID of the Route 53 hosted zone hostrecord may change, for example Z000ABCDEFABCD
+
+Resources:
+  User:
+    Type: AWS::IAM::User
+
+  Key:
+    Type: AWS::IAM::AccessKey
+    Properties:
+      UserName: !Ref User
+
+  Policy:
+    Type: AWS::IAM::Policy
+    Properties:
+      Users:
+        - !Ref User
+      PolicyName: hostrecord
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            # Both actions are authorized on the hosted zone ARN, so there is
+            # no need for route53:ListHostedZones or any wildcard resource.
+            Resource: !Sub 'arn:aws:route53:::hostedzone/${HostedZoneId}'
+            Action:
+              # UPSERT and DELETE of record sets
+              - 'route53:ChangeResourceRecordSets'
+              # Needed to delete a record set exactly as it is stored (TTL and
+              # values must match) and to read what is published.
+              - 'route53:ListResourceRecordSets'
+
+Outputs:
+  # CloudFormation outputs cannot be marked NoEcho (that is only available for
+  # parameters), so the secret key below is visible to anyone allowed to call
+  # DescribeStacks or to open the stack in the console. Restrict who can read
+  # the stack, copy the values to the router once, and rotate the key (create
+  # a new AccessKey, delete the old one) if the output may have been exposed.
+  AwsKey:
+    Value: !Ref Key
+    Description: hostrecord aws key (access key ID)
+  AwsSecret:
+    Value: !GetAtt Key.SecretAccessKey
+    Description: hostrecord aws secret (SENSITIVE, see the comment above)

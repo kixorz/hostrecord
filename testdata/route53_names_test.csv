@@ -1,0 +1,13 @@
+Live,Configured,Match
+home.example.com.,home.example.com,true
+home.example.com,home.example.com.,true
+HOME.Example.COM.,home.example.com,true
+home.example.com,HOME.EXAMPLE.COM.,true
+\052.example.com.,*.example.com,true
+*.example.com.,\052.example.com,true
+\150ome.example.com.,home.example.com,true
+other.example.com.,home.example.com,false
+home.example.com.,home.example.org,false
+sub.home.example.com.,home.example.com,false
+home.example.com.,sub.home.example.com,false
+\052.example.com.,x.example.com,false

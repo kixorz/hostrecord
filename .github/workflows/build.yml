@@ -1,0 +1,97 @@
+name: Go Build and Test
+
+permissions:
+  contents: write
+
+on:
+  push:
+    branches: [ main ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # linux runs the rtnetlink code, macOS keeps the platform neutral code honest
+        os: [ ubuntu-latest, macos-latest ]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Vet
+        run: go vet ./...
+      - name: Run tests
+        run: go test -race -v ./...
+      - name: Run tests as root (network namespace tests)
+        if: runner.os == 'Linux'
+        # the netlink integration tests skip unless root; they create a dummy
+        # interface in a private network namespace
+        run: sudo -E env "PATH=$PATH" go test -race -v -run 'Linux' ./...
+
+  build:
+    name: Build (${{ matrix.goos }}/${{ matrix.goarch }}${{ matrix.suffix }})
+    needs: test
+    strategy:
+      matrix:
+        # rtnetlink is Linux only, so unlike hostlog there is no darwin/windows build
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: linux
+            goarch: arm64
+          - goos: linux
+            goarch: arm
+            goarm: '7'
+            suffix: v7
+          - goos: linux
+            goarch: mipsle
+            gomips: softfloat
+            suffix: -softfloat
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build
+        shell: bash
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          GOARM: ${{ matrix.goarm }}
+          GOMIPS: ${{ matrix.gomips }}
+          CGO_ENABLED: '0'
+        run: |
+          BINARY_NAME=hostrecord-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.suffix }}
+          mkdir -p dist
+          go build -v -trimpath -ldflags "-s -w -X main.version=${{ github.ref_name }}" -o "dist/${BINARY_NAME}" .
+          ls -l "dist/${BINARY_NAME}"
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostrecord-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.suffix }}
+          path: dist/*
+
+  release:
+    name: Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*

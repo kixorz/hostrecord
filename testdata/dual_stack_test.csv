@@ -1,0 +1,25 @@
+Case,Stack,Action,Type,IP,Advance,SyncResult,Expect
+both_families_published_in_order,0,upsert,AAAA,2001:db8::1,,,
+both_families_published_in_order,0,upsert,A,192.0.2.10,,,
+both_families_published_in_order,0,tick,,,0,,A[192.0.2.10] AAAA[2001:db8::1]
+both_families_published_in_order,0,tick,,,5,,-
+a_failure_does_not_block_aaaa,0,upsert,A,192.0.2.10,,A:fail,
+a_failure_does_not_block_aaaa,0,upsert,AAAA,2001:db8::1,,,
+a_failure_does_not_block_aaaa,0,tick,,,0,,A[192.0.2.10] AAAA[2001:db8::1]
+a_failure_does_not_block_aaaa,0,tick,,,1,,-
+a_failure_does_not_block_aaaa,0,tick,,,1,,A[192.0.2.10]
+a_failure_does_not_block_aaaa,0,tick,,,60,,-
+aaaa_failure_does_not_block_a,0,upsert,A,192.0.2.10,,AAAA:fail,
+aaaa_failure_does_not_block_a,0,upsert,AAAA,2001:db8::1,,,
+aaaa_failure_does_not_block_a,0,tick,,,0,,A[192.0.2.10] AAAA[2001:db8::1]
+aaaa_failure_does_not_block_a,0,tick,,,2,,AAAA[2001:db8::1]
+aaaa_event_during_a_backoff_syncs_immediately,0,upsert,A,192.0.2.10,,A:fail,
+aaaa_event_during_a_backoff_syncs_immediately,0,tick,,,0,,A[192.0.2.10]
+aaaa_event_during_a_backoff_syncs_immediately,0,upsert,AAAA,2001:db8::1,,,
+aaaa_event_during_a_backoff_syncs_immediately,0,tick,,,1,,AAAA[2001:db8::1]
+aaaa_event_during_a_backoff_syncs_immediately,0,tick,,,1,,A[192.0.2.10]
+removing_aaaa_leaves_a_untouched,0,upsert,A,192.0.2.10,,,
+removing_aaaa_leaves_a_untouched,0,upsert,AAAA,2001:db8::1,,,
+removing_aaaa_leaves_a_untouched,0,tick,,,0,,A[192.0.2.10] AAAA[2001:db8::1]
+removing_aaaa_leaves_a_untouched,0,delete,AAAA,2001:db8::1,,,
+removing_aaaa_leaves_a_untouched,0,tick,,,0,,AAAA[]

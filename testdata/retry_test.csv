@@ -1,0 +1,57 @@
+Case,Stack,Action,Type,IP,Advance,SyncResult,Expect
+backoff_doubles_between_attempts,0,upsert,A,192.0.2.10,,A:fail A:fail A:fail A:fail,
+backoff_doubles_between_attempts,0,tick,,,0,,A[192.0.2.10]
+backoff_doubles_between_attempts,0,tick,,,1,,-
+backoff_doubles_between_attempts,0,tick,,,1,,A[192.0.2.10]
+backoff_doubles_between_attempts,0,tick,,,3,,-
+backoff_doubles_between_attempts,0,tick,,,1,,A[192.0.2.10]
+backoff_doubles_between_attempts,0,tick,,,7,,-
+backoff_doubles_between_attempts,0,tick,,,1,,A[192.0.2.10]
+backoff_doubles_between_attempts,0,tick,,,15,,-
+backoff_doubles_between_attempts,0,tick,,,1,,A[192.0.2.10]
+backoff_doubles_between_attempts,0,tick,,,3600,,-
+backoff_is_capped_at_five_minutes_and_never_gives_up,0,upsert,A,192.0.2.10,,A:fail A:fail A:fail A:fail A:fail A:fail A:fail A:fail A:fail A:fail,
+backoff_is_capped_at_five_minutes_and_never_gives_up,0,tick,,,0,,A[192.0.2.10]
+backoff_is_capped_at_five_minutes_and_never_gives_up,0,tick,,,2,,A[192.0.2.10]
+backoff_is_capped_at_five_minutes_and_never_gives_up,0,tick,,,4,,A[192.0.2.10]
+backoff_is_capped_at_five_minutes_and_never_gives_up,0,tick,,,8,,A[192.0.2.10]
+backoff_is_capped_at_five_minutes_and_never_gives_up,0,tick,,,16,,A[192.0.2.10]
+backoff_is_capped_at_five_minutes_and_never_gives_up,0,tick,,,32,,A[192.0.2.10]
+backoff_is_capped_at_five_minutes_and_never_gives_up,0,tick,,,64,,A[192.0.2.10]
+backoff_is_capped_at_five_minutes_and_never_gives_up,0,tick,,,128,,A[192.0.2.10]
+backoff_is_capped_at_five_minutes_and_never_gives_up,0,tick,,,256,,A[192.0.2.10]
+backoff_is_capped_at_five_minutes_and_never_gives_up,0,tick,,,300,,A[192.0.2.10]
+backoff_is_capped_at_five_minutes_and_never_gives_up,0,tick,,,299,,-
+backoff_is_capped_at_five_minutes_and_never_gives_up,0,tick,,,1,,A[192.0.2.10]
+backoff_is_capped_at_five_minutes_and_never_gives_up,0,tick,,,3600,,-
+new_event_resets_attempts_and_backoff,0,upsert,A,192.0.2.10,,A:fail A:fail A:fail,
+new_event_resets_attempts_and_backoff,0,tick,,,0,,A[192.0.2.10]
+new_event_resets_attempts_and_backoff,0,tick,,,2,,A[192.0.2.10]
+new_event_resets_attempts_and_backoff,0,upsert,A,198.51.100.7,,,
+new_event_resets_attempts_and_backoff,0,tick,,,0,,A[192.0.2.10+198.51.100.7]
+new_event_resets_attempts_and_backoff,0,tick,,,1,,-
+new_event_resets_attempts_and_backoff,0,tick,,,1,,A[192.0.2.10+198.51.100.7]
+new_event_resets_attempts_and_backoff,0,tick,,,3600,,-
+duplicate_event_does_not_shorten_backoff,0,upsert,A,192.0.2.10,,A:fail,
+duplicate_event_does_not_shorten_backoff,0,tick,,,0,,A[192.0.2.10]
+duplicate_event_does_not_shorten_backoff,0,upsert,A,192.0.2.10,,,
+duplicate_event_does_not_shorten_backoff,0,tick,,,1,,-
+duplicate_event_does_not_shorten_backoff,0,tick,,,1,,A[192.0.2.10]
+retry_sends_latest_desired_set,0,upsert,A,192.0.2.10,,A:fail,
+retry_sends_latest_desired_set,0,tick,,,0,,A[192.0.2.10]
+retry_sends_latest_desired_set,0,delete,A,192.0.2.10,,,
+retry_sends_latest_desired_set,0,upsert,A,198.51.100.7,,,
+retry_sends_latest_desired_set,0,tick,,,0,,A[198.51.100.7]
+retry_sends_latest_desired_set,0,tick,,,3600,,-
+retry_on_other_type_resets_only_that_type,0,upsert,A,192.0.2.10,,A:fail A:fail,
+retry_on_other_type_resets_only_that_type,0,tick,,,0,,A[192.0.2.10]
+retry_on_other_type_resets_only_that_type,0,tick,,,2,,A[192.0.2.10]
+retry_on_other_type_resets_only_that_type,0,upsert,AAAA,2001:db8::1,,,
+retry_on_other_type_resets_only_that_type,0,tick,,,0,,AAAA[2001:db8::1]
+retry_on_other_type_resets_only_that_type,0,tick,,,3,,-
+retry_on_other_type_resets_only_that_type,0,tick,,,1,,A[192.0.2.10]
+recovery_then_duplicate_is_noop,0,upsert,A,192.0.2.10,,A:fail,
+recovery_then_duplicate_is_noop,0,tick,,,0,,A[192.0.2.10]
+recovery_then_duplicate_is_noop,0,tick,,,2,,A[192.0.2.10]
+recovery_then_duplicate_is_noop,0,upsert,A,192.0.2.10,,,
+recovery_then_duplicate_is_noop,0,tick,,,3600,,-

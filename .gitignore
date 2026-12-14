@@ -1,0 +1,11 @@
+# build output
+/hostrecord
+/dist/
+
+# editor / OS
+.idea/
+.DS_Store
+*.save
+
+# OpenWrt local-source build
+.go_work/
